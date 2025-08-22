@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LMS Admin Dashboard - Custom Full</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- DataTables CSS & JS, Buttons, JSZip, pdfmake for export -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.2/css/buttons.dataTables.min.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.2/js/buttons.print.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ffe066;
+            --highlight: #8267e5;
+            --bg-dark: #181a23;
+            --surface: #23254a;
+            --surface-2: #22243a;
+            --surface-card: #23243f;
+            --text-main: #ececf1;
+            --text-soft: #c0c3e6;
+            --shadow: 0 2px 18px rgba(20, 20, 34, 0.16);
+            --brand-color: #8267e5;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', 'Arial', sans-serif;
+            min-height: 100vh;
+        }
+
+        body {
+            display: flex;
+        }
+
+        /* Sidebar */
+        aside.sidebar {
+            width: 250px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 32px 0 18px 0;
+        }
+
+        .sidebar-logo-img {
+            max-width: 110px;
+            height: auto;
+            margin-bottom: 12px;
+            user-select: none;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li {
+            margin: 1px 0;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.07rem;
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 13px 24px 13px 18px;
+            border-radius: 0 14px 14px 0;
+            border-left: 4px solid transparent;
+            transition: background 0.19s, color 0.13s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .menu-link.active,
+        .menu-link:hover {
+            background: var(--primary);
+            color: #222236 !important;
+            border-left: 4px solid var(--highlight);
+            font-weight: 700;
+        }
+
+        .menu-link i {
+            margin-right: 1rem;
+            min-width: 24px;
+            font-size: 1.20rem;
+            border-radius: 50%;
+            background: #262740;
+            color: var(--highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.13s;
+        }
+
+        .menu-link.active i,
+        .menu-link:hover i {
+            background: var(--highlight);
+            color: #fff !important;
+        }
+
+        /* Topbar container */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-card);
+            padding: 10px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 150;
+        }
+
+        /* Left side: sidebar toggle + search */
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Button styled as icon with no default button styles */
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--highlight);
+            user-select: none;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-icon:hover,
+        .btn-icon:focus {
+            background-color: rgba(130, 103, 229, 0.2);
+            outline: none;
+        }
+
+        /* Search box */
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--surface-2);
+            border-radius: 12px;
+            padding: 6px 12px;
+            max-width: 420px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .icon-search {
+            font-size: 1.1rem;
+            color: var(--highlight);
+            margin-right: 8px;
+            user-select: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Right side profile/notification buttons */
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Notification badge */
+        .notification-badge {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #e53935;
+            border-radius: 50%;
+            position: relative;
+            top: -12px;
+            right: 12px;
+            box-shadow: 0 0 3px #e53935;
+        }
+
+        /* Profile menu */
+
+        .profile-menu {
+            position: relative;
+            display: inline-block;
+            user-select: none;
+        }
+
+        .profile-btn {
+            background: var(--highlight);
+            color: #fff;
+            font-weight: 600;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .profile-btn .profile-avatar {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--highlight));
+            border-radius: 50%;
+            color: #fff;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            user-select: none;
+        }
+
+        .profile-btn:hover,
+        .profile-btn:focus {
+            background-color: var(--primary);
+            outline: none;
+        }
+
+        /* Dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: var(--surface-card);
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            list-style: none;
+            padding: 8px 0;
+            margin: 0;
+            min-width: 160px;
+            display: none;
+            z-index: 200;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown li {
+            padding: 0;
+            margin: 0;
+        }
+
+        .profile-dropdown li a {
+            display: block;
+            padding: 10px 18px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .profile-dropdown li a:hover,
+        .profile-dropdown li a:focus {
+            background: var(--highlight);
+            color: #222236;
+            outline: none;
+        }
+
+        .divider {
+            border-top: 1px solid var(--surface-2);
+            margin: 6px 0;
+        }
+
+        main {
+            margin-left: 250px;
+            padding: 2.5rem 2rem 2rem 2rem;
+            width: 100%;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            overflow-y: var(--bg-dark);
+            position: relative;
+        }
+
+        .card {
+            background: var(--surface-card);
+            padding: 22px 20px 20px 20px;
+            margin-bottom: 26px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            margin-bottom: 17px;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .btn {
+            background: var(--highlight);
+            color: #fff;
+            font-weight: 600;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+            margin-bottom: 6px;
+        }
+
+        .btn:hover {
+            background: #cc7a00;
+        }
+
+        .activities-list {
+            color: var(--text-soft);
+            padding-left: 13px;
+        }
+
+        table.dataTable {
+            width: 100% !important;
+            margin-top: 10px !important;
+            background: var(--surface-2);
+            color: var(--text-main);
+        }
+
+        table.dataTable th {
+            background: var(--surface) !important;
+            color: var(--primary) !important;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 7px 9px !important;
+            user-select: none;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.35s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .show-columns {
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .snackbar {
+            visibility: hidden;
+            min-width: 220px;
+            background: var(--highlight);
+            color: #fff;
+            text-align: center;
+            border-radius: 9px;
+            padding: 13px;
+            position: fixed;
+            z-index: 999;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 36px;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .snackbar.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.8s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {
+                bottom: 0;
+                opacity: 0;
+            }
+
+            to {
+                bottom: 36px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                bottom: 36px;
+                opacity: 1;
+            }
+
+            to {
+                bottom: 0;
+                opacity: 0;
+            }
+        }
+
+        textarea {
+            width: 100%;
+            font-family: inherit;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            padding: 6px;
+            resize: vertical;
+            background: #23243f;
+            color: var(--text-main);
+        }
+
+        /* Updated Inputs Styling */
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="password"] {
+            background: #23243f;
+            color: var(--text-main);
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            padding: 6px 9px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--highlight);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.45);
+        }
+
+        /* Existing color and file input styles retained */
+        input[type=color],
+        input[type=file] {
+            padding: 2px 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            height: 32px;
+            background: #23243f;
+            color: var(--text-main);
+        }
+
+        form button {
+            margin-top: 20px;
+        }
+
+        label {
+            font-weight: 600;
+            margin: 13px 0 5px;
+            display: block;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media(max-width: 960px) {
+            aside.sidebar {
+                width: 140px;
+            }
+
+            main {
+                margin-left: 140px;
+                padding: 8px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                flex-direction: column;
+                height: auto;
+            }
+
+            aside.sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                height: auto;
+                position: relative;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 7px;
+                width: 100%;
+            }
+        }
+
+        .attendance-select {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--highlight);
+            border-radius: 6px;
+            padding: 5px 8px;
+            width: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .attendance-select:hover,
+        .attendance-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 5px var(--primary);
+        }
+
+        #templatePreview img,
+        #templatePreview embed {
+            max-width: 250px;
+            max-height: 160px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #templatePreview em {
+            color: var(--text-soft);
+            font-style: normal;
+        }
+
+        .badge {
+            background: var(--highlight);
+            color: #fff;
+            font-size: 0.92rem;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .msg-thread {
+            background: #22243a;
+            margin-bottom: 8px;
+            padding: 10px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background .15s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .msg-thread.unread {
+            border-left: 4px solid var(--highlight);
+            font-weight: bold;
+            background: #292b43;
+        }
+
+        .msg-thread:hover {
+            background: var(--primary);
+            color: #22243a;
+        }
+
+        .msg-date {
+            color: var(--text-soft);
+            font-size: .95rem;
+            margin-left: 9px;
+        }
+
+        #msgThreadDetail {
+            background: #22243a;
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: var(--text-soft);
+        }
+
+        #msgComposeModal input,
+        #msgComposeModal textarea {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo.png" alt="Institution Logo" class="sidebar-logo-img" />
+        </div>
+        <ul class="menu-list">
+            <li><a href="#" class="menu-link active" onclick="showSection('dashboard', event)"><i
+                        class="fa-solid fa-chart-line"></i>Dashboard</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('users', event)"><i
+                        class="fa-solid fa-users"></i>User Management</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('attendance', event)"><i
+                        class="fa-solid fa-calendar-check"></i>Attendance</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('courses', event)"><i
+                        class="fa-solid fa-layer-group"></i>Course Management</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('certificates', event)"><i
+                        class="fa-solid fa-award"></i>Certificates</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('messaging', event)"><i
+                        class="fa-solid fa-comments"></i>Messaging</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('content', event)"><i
+                        class="fa-solid fa-file-lines"></i>Content Management</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('enrollments', event)"><i
+                        class="fa-solid fa-address-book"></i>Enrollment Management</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('payments', event)"><i
+                        class="fa-solid fa-credit-card"></i>Payments</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('reports', event)"><i
+                        class="fa-solid fa-chart-pie"></i>Reports & Analytics</a></li>
+            <li><a href="#" class="menu-link" onclick="showSection('settings', event)"><i
+                        class="fa-solid fa-gear"></i>Settings</a></li>
+        </ul>
+    </aside>
+
+    <main>
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="btnSidebarToggle" class="btn-icon" title="Toggle Sidebar">
+                    &#9776;
+                </button>
+                <div class="search-box">
+                    <span class="icon-search">🔍</span>
+                    <input type="text" id="globalSearch" placeholder="Search users, courses, orders…" />
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+                <button id="btnThemeToggle" class="btn-icon" title="Toggle Theme">&#9788;</button>
+
+                <button id="btnNotifications" class="btn-icon" title="Notifications" aria-label="View notifications">
+                    &#128276;
+                    <span class="notification-badge" id="notificationBadge"></span>
+                </button>
+
+                <div class="profile-menu" tabindex="0" aria-label="Profile menu" role="menu">
+                    <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+                        <span class="profile-avatar" aria-hidden="true">A</span> Admin &#9662;
+                    </button>
+                    <ul class="profile-dropdown" id="profileDropdown" role="menu" aria-hidden="true">
+                        <li role="none"><a href="#" role="menuitem">Profile</a></li>
+                        <li role="none"><a href="#" role="menuitem">Preferences</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li role="none"><a href="#" role="menuitem" id="logoutBtn">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="section active" aria-label="Dashboard Overview">
+            <div class="card">
+                <h3>Overview</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start;">
+                    <div style="min-width: 200px;">
+                        <p><strong>Total Students:</strong> 1200</p>
+                        <p><strong>Total Instructors:</strong> 45</p>
+                        <p><strong>Total Courses:</strong> 320</p>
+                        <p><strong>Active Users (last hour):</strong> <span id="activeUsersLive">350</span></p>
+                        <p><strong>Pending Course Approvals:</strong> <span id="pendingApprovals">7</span></p>
+                    </div>
+                    <div>
+                        <canvas id="enrollmentChart"></canvas>
+                    </div>
+                    <div>
+                        <canvas id="activeUsersChart"></canvas>
+                    </div>
+                </div>
+                <button class="btn" onclick="simulateData()">Simulate New Data</button>
+            </div>
+            <div class="card">
+                <h3>Recent Activities</h3>
+                <ul class="activities-list" id="recentActivities" aria-live="polite" aria-relevant="additions removals">
+                    <li>New signup: John Doe</li>
+                    <li>Payment received: $120</li>
+                    <li>New course uploaded: "Machine Learning Basics"</li>
+                </ul>
+                <button class="btn" onclick="addRandomActivity()">Add Random Activity</button>
+            </div>
+        </section>
+
+        <!-- User Management -->
+        <section id="users" class="section">
+            <div class="card">
+                <h3>User Management</h3>
+                <div class="show-columns" id="userColToggles"></div>
+                <table id="userTable" class="display" aria-describedby="userTableCaption">
+                    <caption id="userTableCaption">Table listing users with status and role actions</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Jane Doe</td>
+                            <td>Student</td>
+                            <td>Active</td>
+                            <td><button class="btn">Deactivate</button></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Mark Smith</td>
+                            <td>Instructor</td>
+                            <td>Active</td>
+                            <td><button class="btn">Promote</button></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Emma Lee</td>
+                            <td>Student</td>
+                            <td>Inactive</td>
+                            <td><button class="btn">Activate</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Attendance Management -->
+        <section id="attendance" class="section">
+            <div class="card">
+                <h3>Attendance Management</h3>
+                <label for="attendanceDate">Select Date:</label>
+                <input type="date" id="attendanceDate" value="" style="max-width: 220px; margin-bottom: 15px;">
+
+                <table id="attendanceTable" class="display" aria-describedby="attendanceTableCaption"
+                    style="width:100%">
+                    <caption id="attendanceTableCaption">Mark attendance for students</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Sample rows; replace or load dynamically -->
+                        <tr>
+                            <td>1</td>
+                            <td>Jane Doe</td>
+                            <td>Intro to Python</td>
+                            <td>
+                                <select class="attendance-select">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Excused">Excused</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Mark Smith</td>
+                            <td>React for Beginners</td>
+                            <td>
+                                <select class="attendance-select">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Excused">Excused</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Emma Lee</td>
+                            <td>Intro to Python</td>
+                            <td>
+                                <select class="attendance-select">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Excused">Excused</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <button class="btn" id="saveAttendanceBtn" style="margin-top: 15px;">Save Attendance</button>
+                <button class="btn" id="exportAttendanceBtn" style="margin-top: 15px; margin-left: 10px;">Export
+                    CSV</button>
+            </div>
+        </section>
+
+
+        <!-- Course Management -->
+        <section id="courses" class="section">
+            <div class="card">
+                <h3>Course Management</h3>
+                <div class="show-columns" id="courseColToggles"></div>
+                <button class="btn">+ Add Course</button>
+                <table id="courseTable" class="display" aria-describedby="courseTableCaption">
+                    <caption id="courseTableCaption">Table listing courses with edit and delete actions</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Course</th>
+                            <th>Instructor</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>101</td>
+                            <td>Intro to Python</td>
+                            <td>Jane Doe</td>
+                            <td>Published</td>
+                            <td><button class="btn">Edit</button> <button class="btn">Delete</button></td>
+                        </tr>
+                        <tr>
+                            <td>102</td>
+                            <td>React for Beginners</td>
+                            <td>Alex Johnson</td>
+                            <td>Published</td>
+                            <td><button class="btn">Edit</button> <button class="btn">Delete</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Certificates Management -->
+        <section id="certificates" class="section">
+            <div class="card">
+                <h3>Certificates Management</h3>
+
+                <label for="certificateTemplate">Upload Certificate Template:</label>
+                <input type="file" id="certificateTemplate" accept="image/*,application/pdf" />
+                <div id="templatePreview" style="margin: 12px 0;">
+                    <em>No template uploaded yet</em>
+                </div>
+
+                <button class="btn" id="generateCertificatesBtn">Generate Certificates</button>
+
+                <h4 style="margin-top: 25px;">Issued Certificates</h4>
+                <table id="certificatesTable" class="display" aria-describedby="certificatesTableCaption"
+                    style="width:100%">
+                    <caption id="certificatesTableCaption">List of issued certificates</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Date Issued</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Sample data; replace or load dynamically as needed -->
+                        <tr>
+                            <td>1</td>
+                            <td>Jane Doe</td>
+                            <td>Intro to Python</td>
+                            <td>2025-07-15</td>
+                            <td><button class="btn downloadCertBtn">Download</button></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Mark Smith</td>
+                            <td>React for Beginners</td>
+                            <td>2025-07-30</td>
+                            <td><button class="btn downloadCertBtn">Download</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Messaging Section -->
+        <section id="messaging" class="section">
+            <div class="card">
+                <h3>Messaging</h3>
+                <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                    <!-- Tabs for inbox/sent -->
+                    <div>
+                        <button class="btn" id="inboxTabBtn">Inbox <span id="inboxBadge" class="badge">2</span></button>
+                        <button class="btn" id="sentTabBtn" style="margin-left:8px;">Sent</button>
+                        <button class="btn" id="composeBtn" style="margin-left:8px;">Compose</button>
+                    </div>
+                </div>
+                <div id="inboxList" class="msg-list active" style="margin-top:16px;">
+                    <h4>Inbox</h4>
+                    <ul style="list-style:none; padding:0;">
+                        <li class="msg-thread unread" onclick="showThread(1)">
+                            <strong>John Doe</strong>: Project Deadline? <span class="msg-date">2025-08-17</span>
+                        </li>
+                        <li class="msg-thread" onclick="showThread(2)">
+                            <strong>Admin Team</strong>: Welcome to LMS <span class="msg-date">2025-08-16</span>
+                        </li>
+                    </ul>
+                </div>
+                <div id="sentList" class="msg-list" style="display:none; margin-top:16px;">
+                    <h4>Sent</h4>
+                    <ul style="list-style:none; padding:0;">
+                        <li class="msg-thread" onclick="showThread(3)">
+                            <strong>Jane Doe</strong>: Assignment upload issue <span class="msg-date">2025-08-15</span>
+                        </li>
+                    </ul>
+                </div>
+                <div id="msgThreadDetail" style="margin-top:18px; display:none;"></div>
+            </div>
+
+            <!-- Compose Message Modal -->
+            <div id="msgComposeModal"
+                style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#181a23cc; z-index:999; align-items:center; justify-content:center;">
+                <form id="composeForm"
+                    style="background:var(--surface-card); padding:28px 36px 24px 28px; border-radius:14px; box-shadow:var(--shadow); width:360px;">
+                    <h4 style="margin-top:0; margin-bottom:8px;">Compose Message</h4>
+                    <label for="recipient">Recipient:</label>
+                    <input type="text" id="recipient" name="recipient" placeholder="Start typing a user or group..."
+                        required style="width:100%;">
+                    <label for="subject">Subject:</label>
+                    <input type="text" id="subject" name="subject" required style="width:100%;">
+                    <label for="msgBody">Message:</label>
+                    <textarea id="msgBody" name="msgBody" rows="3" required style="width:100%;"></textarea>
+                    <button type="submit" class="btn" style="margin-top:14px;">Send</button>
+                    <button type="button" onclick="closeMsgCompose()" class="btn"
+                        style="margin-left:9px;">Cancel</button>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- Content Management -->
+        <section id="content" class="section">
+            <div class="card">
+                <h3>Content Management</h3>
+                <button class="btn">Upload Material</button>
+                <ul class="activities-list">
+                    <li>Video: Python Basics (Published)</li>
+                    <li>Quiz: Module 1 Quiz (Hidden)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Enrollment Management -->
+        <section id="enrollments" class="section">
+            <div class="card">
+                <h3>Enrollment Management</h3>
+                <div class="show-columns" id="enrollColToggles"></div>
+                <table id="enrollmentTable" class="display" aria-describedby="enrollTableCaption">
+                    <caption id="enrollTableCaption">Table showing course enrollments with progress</caption>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Progress</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Emma</td>
+                            <td>Intro to Python</td>
+                            <td>60%</td>
+                            <td><button class="btn">Remove</button></td>
+                        </tr>
+                        <tr>
+                            <td>Aaron</td>
+                            <td>React for Beginners</td>
+                            <td>85%</td>
+                            <td><button class="btn">Remove</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payments -->
+        <section id="payments" class="section">
+            <div class="card">
+                <h3>Payment & Transactions</h3>
+                <div class="show-columns" id="payColToggles"></div>
+                <table id="paymentTable" class="display" aria-describedby="payTableCaption">
+                    <caption id="payTableCaption">Table showing payment transactions with refund options</caption>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>5001</td>
+                            <td>John Doe</td>
+                            <td>$99</td>
+                            <td>Card</td>
+                            <td>2025-08-15</td>
+                            <td><button class="btn">Refund</button></td>
+                        </tr>
+                        <tr>
+                            <td>5002</td>
+                            <td>Emma Lee</td>
+                            <td>$120</td>
+                            <td>UPI</td>
+                            <td>2025-08-16</td>
+                            <td><button class="btn">Refund</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports & Analytics -->
+        <section id="reports" class="section">
+            <div class="card">
+                <h3>Reports & Analytics</h3>
+                <ul class="activities-list">
+                    <li>Most Popular Course: <strong>React for Beginners</strong></li>
+                    <li>Active Students: <strong>920</strong></li>
+                    <li>Course Completion Rate: <strong>75%</strong></li>
+                    <li>Top Instructor: <strong>Alex Johnson</strong></li>
+                </ul>
+                <button class="btn" id="exportPdf">Export to PDF</button>
+            </div>
+            <div class="card">
+                <h3>Advanced Analytics</h3>
+                <canvas id="barChart"></canvas>
+                <canvas id="radarChart" style="margin-top:40px;"></canvas>
+            </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings" class="section">
+            <div class="card">
+                <h3>Settings</h3>
+                <form id="settingsForm">
+                    <label for="siteLogo">Site Logo:</label>
+                    <input type="file" id="siteLogo" name="siteLogo" accept="image/*" />
+
+                    <label for="brandColor">Brand Color:</label>
+                    <input type="color" id="brandColor" name="brandColor" value="#ff9900" />
+
+                    <label for="emailTemplate">Email Template:</label>
+                    <textarea id="emailTemplate" name="emailTemplate" rows="3"></textarea>
+
+                    <label for="apiKeys">API Keys:</label>
+                    <input type="text" id="apiKeys" name="apiKeys" placeholder="paymentGatewayKey,emailServiceKey" />
+
+                    <label for="adminEmail">Admin Email:</label>
+                    <input type="email" id="adminEmail" name="adminEmail" placeholder="admin@example.com" />
+
+                    <label for="sessionTimeout">Session Timeout (minutes):</label>
+                    <input type="number" id="sessionTimeout" name="sessionTimeout" min="1" max="120" value="30" />
+
+                    <label for="twoFactorAuth">Enable Two-Factor Authentication:</label>
+                    <input type="checkbox" id="twoFactorAuth" name="twoFactorAuth" />
+
+                    <button type="submit" class="btn">Save Settings</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Snackbar -->
+        <div id="snackbar" class="snackbar" role="alert" aria-live="assertive"></div>
+    </main>
+
+    <script>
+
+        // Sidebar toggle button action
+        const btnSidebarToggle = document.getElementById('btnSidebarToggle');
+        btnSidebarToggle.addEventListener('click', () => {
+            document.body.classList.toggle('sidebar-open'); // Add CSS to shift sidebar if needed
+        });
+
+        // Profile dropdown toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        profileBtn.addEventListener('click', () => {
+            const expanded = profileBtn.getAttribute('aria-expanded') === 'true';
+            profileBtn.setAttribute('aria-expanded', !expanded);
+            profileDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+                profileBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Theme toggle button
+        const btnThemeToggle = document.getElementById('btnThemeToggle');
+        const appRoot = document.documentElement;
+
+        btnThemeToggle.addEventListener('click', () => {
+            const currentTheme = appRoot.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                appRoot.setAttribute('data-theme', 'light');
+                btnThemeToggle.innerHTML = '&#9788;'; // Sun icon
+            } else {
+                appRoot.setAttribute('data-theme', 'dark');
+                btnThemeToggle.innerHTML = '&#9790;'; // Moon icon
+            }
+        });
+
+        // Global search input event placeholder
+        const globalSearch = document.getElementById('globalSearch');
+        globalSearch.addEventListener('input', () => {
+            // Add your search/filter logic here (e.g. filtering tables or data)
+            console.log('Search text:', globalSearch.value);
+        });
+
+        // Navigation functionality
+        function showSection(id, event) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.menu-link').forEach(link => link.classList.remove('active'));
+            if (event) event.target.classList.add('active');
+        }
+
+        // Snackbar
+        function showSnackbar(msg) {
+            const x = document.getElementById("snackbar");
+            x.textContent = msg;
+            x.className = "snackbar show";
+            setTimeout(() => {
+                x.className = x.className.replace("show", "");
+            }, 3500);
+        }
+
+        // Dashboard simulation data
+        function simulateData() {
+            // Enrollment chart random
+            const nextNum = Math.floor(Math.random() * 200) + 600;
+            enrollmentChart.data.datasets[0].data.push(nextNum);
+            enrollmentChart.data.labels.push('Aug');
+            enrollmentChart.update();
+
+            // Update live active users
+            const activeUsers = Math.floor(Math.random() * 150) + 300;
+            document.getElementById('activeUsersLive').textContent = activeUsers;
+
+            // Update pending approvals
+            document.getElementById('pendingApprovals').textContent = Math.floor(Math.random() * 10);
+
+            // Add recent activity
+            let activities = [
+                "New signup: " + randomName(),
+                "Payment received: $" + Math.floor(Math.random() * 150 + 50),
+                "Course uploaded: " + randomCourse()
+            ];
+            const ul = document.getElementById('recentActivities');
+            const li = document.createElement('li');
+            li.textContent = activities[Math.floor(Math.random() * activities.length)];
+            ul.appendChild(li);
+
+            showSnackbar("Dashboard data updated!");
+        }
+
+        function addRandomActivity() {
+            let activities = [
+                "User Mark Smith promoted to Instructor",
+                "Refund processed for transaction #5012",
+                "Quiz updated for Course: React Basics",
+                "Enrollment added for student Emma Lee",
+                "Course 'Advanced Python' archived"
+            ];
+            const ul = document.getElementById('recentActivities');
+            const li = document.createElement('li');
+            li.textContent = activities[Math.floor(Math.random() * activities.length)];
+            ul.appendChild(li);
+            showSnackbar("New activity logged.");
+        }
+
+        function randomName() {
+            const names = ['John', 'Emma', 'Michael', 'Sophia', 'David', 'Olivia'];
+            return names[Math.floor(Math.random() * names.length)] + " " + ['Doe', 'Brown', 'Smith', 'Lee', 'Johnson'][Math.floor(Math.random() * 5)];
+        }
+
+        function randomCourse() {
+            const courses = ['JavaScript Advanced', 'Data Science 101', 'UI/UX Design', 'Machine Learning', 'React Native'];
+            return courses[Math.floor(Math.random() * courses.length)];
+        }
+
+        // Initialize attendance table with DataTables
+        $(document).ready(function () {
+            $('#attendanceTable').DataTable({
+                paging: false,
+                info: false,
+                searching: false,
+                ordering: false,
+                responsive: true,
+                language: {
+                    emptyTable: "No students found for attendance."
+                }
+            });
+
+            // Set default date in date picker to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('attendanceDate').value = today;
+        });
+
+        // Handle Save Attendance button click
+        document.getElementById('saveAttendanceBtn').addEventListener('click', () => {
+            const date = document.getElementById('attendanceDate').value;
+            const attendanceData = [];
+            $('#attendanceTable tbody tr').each(function () {
+                const id = $(this).find('td').eq(0).text().trim();
+                const name = $(this).find('td').eq(1).text().trim();
+                const course = $(this).find('td').eq(2).text().trim();
+                const status = $(this).find('select.attendance-select').val();
+
+                attendanceData.push({ id, name, course, date, status });
+            });
+
+            // Here you would send attendanceData to your server or backend
+            console.log("Attendance Data to Save:", attendanceData);
+
+            showSnackbar(`Attendance for ${date} saved successfully! (Simulated)`);
+        });
+
+        // Export attendance as CSV
+        document.getElementById('exportAttendanceBtn').addEventListener('click', () => {
+            const rows = [];
+            const headers = ['ID', 'Name', 'Course', 'Date', 'Status'];
+            rows.push(headers.join(','));
+
+            $('#attendanceTable tbody tr').each(function () {
+                const id = $(this).find('td').eq(0).text().trim();
+                const name = $(this).find('td').eq(1).text().trim();
+                const course = $(this).find('td').eq(2).text().trim();
+                const date = document.getElementById('attendanceDate').value;
+                const status = $(this).find('select.attendance-select').val();
+
+                const row = [id, `"${name}"`, `"${course}"`, date, status];
+                rows.push(row.join(','));
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8," + rows.join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `attendance_${document.getElementById('attendanceDate').value}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showSnackbar('Attendance exported as CSV!');
+        });
+
+
+        // Charts
+        let enrollmentChart;
+        window.onload = function () {
+            // Enrollment chart
+            enrollmentChart = new Chart(document.getElementById('enrollmentChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Course Enrollments',
+                        data: [230, 400, 390, 450, 600, 620, 670],
+                        borderColor: '#0066cc',
+                        backgroundColor: 'rgba(0,102,204,0.18)',
+                        fill: true,
+                        tension: 0.22,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1200,
+                        easing: 'easeOutElastic'
+                    },
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        tooltip: {}
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: varCss('--primary')
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Active/Inactive chart
+            new Chart(document.getElementById('activeUsersChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Inactive'],
+                    datasets: [{
+                        label: 'User Status',
+                        data: [1200, 200],
+                        backgroundColor: [varCss('--highlight'), varCss('--primary')],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1100,
+                        easing: 'easeOutBounce'
+                    },
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        tooltip: {}
+                    }
+                }
+            });
+
+            // Bar chart
+            new Chart(document.getElementById('barChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Monthly Revenue ($)',
+                        data: [12000, 15000, 18000, 22000, 26000, 30000, 35000],
+                        backgroundColor: varCss('--highlight'),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1400,
+                        easing: 'easeOutQuart'
+                    },
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        tooltip: {}
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: varCss('--primary')
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Radar chart
+            new Chart(document.getElementById('radarChart').getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: ['Course Quality', 'Student Reviews', 'Completion Rate', 'Response Time', 'Content Updates'],
+                    datasets: [{
+                        label: 'Alex Johnson',
+                        data: [85, 90, 80, 95, 88],
+                        fill: true,
+                        backgroundColor: 'rgba(255,99,132,0.17)',
+                        borderColor: 'rgb(255,99,132)'
+                    }, {
+                        label: 'Jane Doe',
+                        data: [75, 80, 70, 85, 78],
+                        fill: true,
+                        backgroundColor: 'rgba(54,162,235,0.17)',
+                        borderColor: 'rgb(54,162,235)'
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1300,
+                        easing: 'easeOutExpo'
+                    },
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: varCss('--primary')
+                            }
+                        },
+                        tooltip: {}
+                    },
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#ccc'
+                            },
+                            grid: {
+                                color: '#e2e2e2'
+                            },
+                            pointLabels: {
+                                color: varCss('--primary'),
+                                font: {
+                                    size: 14
+                                }
+                            },
+                            ticks: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // DataTables and column toggles
+            function addColToggles(tblId, containerId) {
+                setTimeout(function () {
+                    let table = $(`#${tblId}`).DataTable();
+                    let container = document.getElementById(containerId);
+                    let html = '<strong>Columns:</strong> ';
+                    table.columns().every(function (i) {
+                        let col = this;
+                        let name = $(col.header()).text();
+                        html += `<label style="margin-left:9px;"><input type="checkbox" checked onchange="$('#${tblId}').DataTable().column(${i}).visible(this.checked)"> ${name}</label>`;
+                    });
+                    container.innerHTML = html;
+                }, 600);
+            }
+            // User Table
+            $('#userTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', {
+                    extend: 'pdfHtml5',
+                    orientation: 'landscape',
+                    pageSize: 'A4'
+                }, 'print'],
+                responsive: true,
+                language: {
+                    search: 'Filter:',
+                    lengthMenu: 'Show _MENU_ entries',
+                    info: 'Showing _START_ to _END_ of _TOTAL_',
+                    paginate: {
+                        previous: "Prev",
+                        next: "Next"
+                    }
+                }
+            });
+            addColToggles('userTable', 'userColToggles');
+            // Course Table
+            $('#courseTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', {
+                    extend: 'pdfHtml5',
+                    orientation: 'landscape',
+                    pageSize: 'A4'
+                }, 'print'],
+                responsive: true,
+                language: {
+                    search: 'Filter:',
+                    lengthMenu: 'Show _MENU_ entries',
+                    info: 'Showing _START_ to _END_ of _TOTAL_',
+                    paginate: {
+                        previous: "Prev",
+                        next: "Next"
+                    }
+                }
+            });
+            addColToggles('courseTable', 'courseColToggles');
+
+            // Initialize certificates table on document ready
+            $(document).ready(function () {
+                $('#certificatesTable').DataTable({
+                    responsive: true,
+                    language: {
+                        emptyTable: "No certificates issued yet."
+                    }
+                });
+            });
+
+            // Template file upload preview
+            document.getElementById('certificateTemplate').addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                const previewDiv = document.getElementById('templatePreview');
+                previewDiv.innerHTML = ''; // Clear previous preview
+
+                if (!file) {
+                    previewDiv.innerHTML = '<em>No template uploaded yet</em>';
+                    return;
+                }
+
+                const fileType = file.type;
+                if (fileType.startsWith('image/')) {
+                    // Show image preview
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.alt = "Certificate Template Preview";
+                    previewDiv.appendChild(img);
+                } else if (fileType === 'application/pdf') {
+                    // Show PDF embed preview
+                    const embed = document.createElement('embed');
+                    embed.src = URL.createObjectURL(file);
+                    embed.type = 'application/pdf';
+                    embed.width = '250px';
+                    embed.height = '160px';
+                    previewDiv.appendChild(embed);
+                } else {
+                    previewDiv.innerHTML = '<em>Unsupported file type for preview</em>';
+                }
+            });
+
+            // Generate Certificates button - simulated functionality
+            document.getElementById('generateCertificatesBtn').addEventListener('click', () => {
+                // Here you would trigger backend logic to generate certificates
+
+                showSnackbar("Certificates generation triggered! (Simulated)");
+
+                // Optionally, refresh the certificates table by fetching updated data
+            });
+
+            // Handle individual download certificate buttons
+            $(document).on('click', '.downloadCertBtn', function () {
+                // In real use, you would fetch/download the certificate file.
+                // Here, simulate with snackbar notification.
+
+                showSnackbar("Certificate download started! (Simulated)");
+            });
+
+            // Messaging tabs handler
+            document.getElementById('inboxTabBtn').onclick = function () {
+                document.getElementById('inboxList').style.display = '';
+                document.getElementById('sentList').style.display = 'none';
+            };
+            document.getElementById('sentTabBtn').onclick = function () {
+                document.getElementById('inboxList').style.display = 'none';
+                document.getElementById('sentList').style.display = '';
+            };
+
+            // Compose modal handler
+            document.getElementById('composeBtn').onclick = function () {
+                document.getElementById('msgComposeModal').style.display = 'flex';
+            };
+            function closeMsgCompose() {
+                document.getElementById('msgComposeModal').style.display = 'none';
+            }
+
+            // Message thread preview simulation
+            function showThread(id) {
+                const threadDetail = document.getElementById('msgThreadDetail');
+                let html = '';
+                if (id === 1) {
+                    html = '<b>Subject:</b> Project Deadline?<br><b>From:</b> John Doe<br><b>Date:</b> 2025-08-17<br><hr>' +
+                        'Hi Admin, could you please confirm the final deadline for the project submission?<br><br>Thanks!<br>John';
+                    threadDetail.innerHTML = html;
+                    threadDetail.style.display = '';
+                    $('.msg-thread.unread').removeClass('unread'); // mark as read visually
+                    document.getElementById('inboxBadge').textContent = '1'; // update badge count
+                } else if (id === 2) {
+                    html = '<b>Subject:</b> Welcome to LMS<br><b>From:</b> Admin Team<br><b>Date:</b> 2025-08-16<br><hr>' +
+                        'We are glad to have you onboard. Let us know if you need any help.';
+                    threadDetail.innerHTML = html;
+                    threadDetail.style.display = '';
+                } else if (id === 3) {
+                    html = '<b>Subject:</b> Assignment upload issue<br><b>To:</b> Jane Doe<br><b>Date:</b> 2025-08-15<br><hr>' +
+                        'Hi Jane, please try to upload your assignment again. If the issue persists, contact support.';
+                    threadDetail.innerHTML = html;
+                    threadDetail.style.display = '';
+                }
+            }
+
+            // Compose message form handler
+            document.getElementById('composeForm').onsubmit = function (e) {
+                e.preventDefault();
+                // Gather form data
+                const recipient = this.recipient.value.trim();
+                const subject = this.subject.value.trim();
+                const body = this.msgBody.value.trim();
+
+                // Simulate sending - in production, POST to backend
+                showSnackbar(`Message sent to ${recipient} (Simulated)`);
+                closeMsgCompose();
+                this.reset();
+            };
+
+
+
+            // Enrollment Table
+            $('#enrollmentTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', {
+                    extend: 'pdfHtml5',
+                    orientation: 'landscape',
+                    pageSize: 'A4'
+                }, 'print'],
+                responsive: true,
+                language: {
+                    search: 'Filter:',
+                    lengthMenu: 'Show _MENU_ entries',
+                    info: 'Showing _START_ to _END_ of _TOTAL_',
+                    paginate: {
+                        previous: "Prev",
+                        next: "Next"
+                    }
+                }
+            });
+            addColToggles('enrollmentTable', 'enrollColToggles');
+            // Payment Table
+            $('#paymentTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', {
+                    extend: 'pdfHtml5',
+                    orientation: 'landscape',
+                    pageSize: 'A4'
+                }, 'print'],
+                responsive: true,
+                language: {
+                    search: 'Filter:',
+                    lengthMenu: 'Show _MENU_ entries',
+                    info: 'Showing _START_ to _END_ of _TOTAL_',
+                    paginate: {
+                        previous: "Prev",
+                        next: "Next"
+                    }
+                }
+            });
+            addColToggles('paymentTable', 'payColToggles');
+
+            // Export PDF button triggers userTable export
+            document.getElementById('exportPdf').onclick = function () {
+                $('#userTable').DataTable().button('.buttons-pdf').trigger();
+                showSnackbar("Exported User data to PDF!");
+            };
+
+            // Accessibility: sidebar keyboard navigation (down/up arrows)
+            document.querySelectorAll('.menu-link').forEach((el, i, arr) => {
+                el.onkeydown = function (e) {
+                    if (e.key === 'ArrowDown') arr[Math.min(i + 1, arr.length - 1)].focus();
+                    if (e.key === 'ArrowUp') arr[Math.max(i - 1, 0)].focus();
+                };
+            });
+        };
+
+        // CSS variable fetcher for Chart.js color compatibility
+        function varCss(cvar) {
+            return getComputedStyle(document.documentElement).getPropertyValue(cvar).trim();
+        }
+
+        // Settings form
+        document.getElementById('settingsForm').onsubmit = function (e) {
+            e.preventDefault();
+
+            const data = {
+                brandColor: this.brandColor.value,
+                emailTemplate: this.emailTemplate.value,
+                apiKeys: this.apiKeys.value,
+                adminEmail: this.adminEmail.value,
+                sessionTimeout: this.sessionTimeout.value,
+                twoFactorAuth: this.twoFactorAuth.checked
+            };
+
+            // Apply brand color immediately (affects highlight)
+            document.documentElement.style.setProperty('--highlight', data.brandColor);
+
+            console.log("Settings saved:", data);
+            showSnackbar("Settings saved successfully!");
+        };
+    </script>
+</body>
+
+</html>
